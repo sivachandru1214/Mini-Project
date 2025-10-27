@@ -1,0 +1,59 @@
+package sample;
+
+import java.time.Duration;
+import org.openqa.selenium.By;
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.WebElement;
+import org.openqa.selenium.chrome.ChromeDriver;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.WebDriverWait;
+
+public class login {
+
+    public static void main(String[] args) {
+
+        String Url = "https://practicetestautomation.com/practice-test-login/";
+        WebDriver Browser = new ChromeDriver();
+        Browser.manage().window().maximize();
+        Browser.get(Url);
+
+        WebDriverWait wait = new WebDriverWait(Browser, Duration.ofSeconds(10));
+
+        Browser.findElement(By.id("username")).sendKeys("student");
+        Browser.findElement(By.id("password")).sendKeys("Password123");
+        Browser.findElement(By.id("submit")).click();
+
+        // Wait for successful login page to load
+        wait.until(ExpectedConditions.urlToBe("https://practicetestautomation.com/logged-in-successfully/"));
+
+        String currentUrl = Browser.getCurrentUrl();
+        if (currentUrl.contains("logged-in-successfully")) {
+            WebElement successMessage = wait.until(
+                ExpectedConditions.visibilityOfElementLocated(By.className("post-title"))
+            );
+            System.out.println("Login Successful: " + successMessage.getText());
+        } else {
+            System.out.println("Login Failed - Check your Username/Password");
+        }
+
+        // Wait for Logout button before clicking
+        WebElement logoutBtn = wait.until(
+            ExpectedConditions.elementToBeClickable(By.linkText("Log out"))
+        );
+        logoutBtn.click();
+
+        // Verify logout success
+        wait.until(ExpectedConditions.urlContains("practice-test-login"));
+        String logoutUrl = Browser.getCurrentUrl();
+
+        if (logoutUrl.equals(Url)) {
+            WebElement logoutText = Browser.findElement(By.tagName("h2"));
+            System.out.println("Logout Successful: " + logoutText.getText());
+            System.out.println("Current URL: " + logoutUrl);
+        } else {
+            System.out.println("Logout Failed");
+        }
+
+        Browser.quit();
+    }
+}
